@@ -48,7 +48,7 @@ export default defineConfig({
     url: BASE_URL,
     // prod mode always builds the current code (never reuses a stale server on 3100)
     reuseExistingServer: !process.env.CI && !PROD,
-    // A dev server started by hand needs the same value: CRON_SECRET=e2e-cron-secret npm run dev.
+    // A dev server started by hand needs the same values: CRON_SECRET=e2e-cron-secret NEXT_PUBLIC_GOOGLE_AUTH=on npm run dev.
     // Google sign-in buttons on (tests/e2e/google-signin.spec.ts intercepts the Supabase authorize request).
     env: process.env.CI ? { NEXT_PUBLIC_GOOGLE_AUTH: "on" } : { CRON_SECRET, NEXT_PUBLIC_GOOGLE_AUTH: "on" },
     timeout: PROD ? 600_000 : 180_000,

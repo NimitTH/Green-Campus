@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import { changeEmail, type AccountFieldErrors } from "@/app/actions/profile";
 import { Button, Card, inputClass, PasswordInput } from "@/components/ui";
 import { GENERIC_ERROR_TH } from "@/lib/errors";
+import { describedBy, GooglePasswordHint } from "./password-form";
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
@@ -14,10 +15,11 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 }
 
 /** Change the sign-in email: needs the current password, then confirm links go to the old and new address. */
-export function EmailForm({ currentEmail }: { currentEmail: string }) {
+export function EmailForm({ currentEmail, usesGoogle = false }: { currentEmail: string; usesGoogle?: boolean }) {
   const uid = useId();
   const emailId = `${uid}-newEmail`;
   const passwordId = `${uid}-currentPassword`;
+  const hintId = `${passwordId}-google`;
   const [newEmail, setNewEmail] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<AccountFieldErrors>({});
@@ -94,8 +96,9 @@ export function EmailForm({ currentEmail }: { currentEmail: string }) {
             onChange={(e) => setCurrentPassword(e.target.value)}
             autoComplete="current-password"
             aria-invalid={fieldErrors.currentPassword ? true : undefined}
-            aria-describedby={fieldErrors.currentPassword ? `${passwordId}-error` : undefined}
+            aria-describedby={describedBy(usesGoogle && hintId, fieldErrors.currentPassword && `${passwordId}-error`)}
           />
+          {usesGoogle ? <GooglePasswordHint id={hintId} /> : null}
           <FieldError id={`${passwordId}-error`} message={fieldErrors.currentPassword} />
         </div>
         <div className="flex flex-wrap items-center gap-3">

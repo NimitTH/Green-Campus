@@ -29,6 +29,29 @@ test("register page has the working Google button too", async ({ page }) => {
   await expect.poll(() => authorize()?.searchParams.get("provider") ?? null).toBe("google");
 });
 
+// Final review M4: while the browser leaves for Google the button keeps keyboard focus and the status says why.
+test("while leaving for Google the button keeps focus and announces it", async ({ page }) => {
+  // The page leaves for Google right away and Playwright waits on a pending navigation, so the page reports its own
+  // state the moment the pending message appears.
+  const seen: Array<{ focused: boolean; ariaDisabled: string | null }> = [];
+  await page.exposeFunction("reportGooglePending", (s: { focused: boolean; ariaDisabled: string | null }) => seen.push(s));
+  await captureAuthorize(page);
+  await page.goto("/login");
+  await page.evaluate(() => {
+    const report = (window as unknown as { reportGooglePending: (s: unknown) => void }).reportGooglePending;
+    new MutationObserver(() => {
+      const announced = [...document.querySelectorAll('[role="status"]')].some((el) => el.textContent?.includes("กำลังไปหน้า Google..."));
+      if (!announced) return;
+      const active = document.activeElement;
+      report({ focused: active?.textContent?.includes("เข้าสู่ระบบด้วย Google") ?? false, ariaDisabled: active?.getAttribute("aria-disabled") ?? null });
+    }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+  });
+  const button = page.getByRole("button", { name: "เข้าสู่ระบบด้วย Google" }).filter({ visible: true });
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => seen[0] ?? null).toEqual({ focused: true, ariaDisabled: "true" });
+});
+
 test("cancel at Google lands on the login page with the Google message", async ({ page }) => {
   await page.goto("/auth/callback/google?error=access_denied&error_description=cancelled");
   await expect(page).toHaveURL((url) => url.pathname === "/login" && url.searchParams.get("error") === "google");

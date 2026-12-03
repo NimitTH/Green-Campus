@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { buttonClass } from "@/components/ui";
 import { GOOGLE_CALLBACK_PATH, OAUTH_NEXT_COOKIE, OAUTH_NEXT_MAX_AGE, isGoogleAuthEnabled } from "@/lib/auth/google";
-import { GOOGLE_FAILED_MESSAGE } from "@/lib/auth/messages";
+import { GOOGLE_FAILED_MESSAGE, GOOGLE_PENDING_MESSAGE } from "@/lib/auth/messages";
 import { safeNextPath } from "@/lib/auth/routes";
 import { createBrowserClient } from "@/lib/supabase/browser";
 
@@ -29,13 +29,25 @@ export function GoogleButton({ label }: { label: string }) {
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
+  // Back from Google can restore this page from the back/forward cache with the button still pending (M3)
+  useEffect(() => {
+    function onPageShow(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+      setPending(false);
+      setMessage(null);
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
   async function start() {
+    if (pending) return;
     if (!ENABLED) {
       setMessage("ยังไม่เปิดให้ใช้งาน");
       return;
     }
     setPending(true);
-    setMessage(null);
+    setMessage(GOOGLE_PENDING_MESSAGE);
     // ?next= rides in a short cookie so the redirect URL matches the Supabase allow-list exactly
     const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
     const secure = window.location.protocol === "https:" ? "; Secure" : "";
@@ -48,15 +60,16 @@ export function GoogleButton({ label }: { label: string }) {
       setPending(false);
       setMessage(GOOGLE_FAILED_MESSAGE);
     }
-    // on success the browser is already leaving for Google; the button stays disabled
+    // on success the browser is already leaving for Google; the button stays pending
   }
 
   return (
     <div>
+      {/* aria-disabled, not disabled: a disabled button drops keyboard focus (M4); start() ignores repeat presses */}
       <button
         type="button"
         onClick={start}
-        disabled={pending}
+        aria-disabled={pending || undefined}
         className={buttonClass({ variant: "card", size: "lg", className: "w-full" })}
       >
         <GoogleLogo />

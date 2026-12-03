@@ -42,8 +42,8 @@ export function ProfileDetails({ user, emailNotice }: { user: CurrentUser; email
       </dl>
       </Card>
       <ProfileForm initial={{ fullName: user.fullName, displayName: user.displayName ?? "" }} />
-      <EmailForm currentEmail={user.email ?? "-"} />
-      <PasswordForm />
+      <EmailForm currentEmail={user.email ?? "-"} usesGoogle={user.usesGoogle} />
+      <PasswordForm usesGoogle={user.usesGoogle} />
     </>
   );
 }
