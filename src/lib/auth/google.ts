@@ -22,6 +22,15 @@ export function isBanError(code: string | null | undefined): boolean {
 }
 
 /**
+ * True when the account can sign in with Google (Auth app_metadata.providers lists "google"). Such an account may
+ * have no password yet; the profile forms then point to forgot-password (final review M6).
+ */
+export function usesGoogleSignIn(appMetadata: Record<string, unknown> | null | undefined): boolean {
+  const providers = appMetadata?.providers;
+  return Array.isArray(providers) && providers.includes("google");
+}
+
+/**
  * Where /auth/callback/google sends the user: the same rules as password sign-in. A suspension wins even when
  * Supabase refused the sign-in before any session existed (a banned user), so the user sees why.
  */

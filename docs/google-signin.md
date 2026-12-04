@@ -69,8 +69,11 @@
 
 **ปัญหาที่พบบ่อย**
 - **`redirect_uri_mismatch` ที่หน้า Google:** redirect URI ในขั้นที่ 1 ไม่ตรงกับ Callback URL ของ Supabase
-- **กลับมาหน้าเข้าสู่ระบบพร้อมข้อความ Google ทุกครั้ง:** ยังไม่ได้เพิ่ม `/auth/callback/google` ใน Redirect URLs (ขั้นที่ 2.2)
-  หรือเปิดเว็บกับ callback คนละโดเมน
+- **`Unsupported provider: provider is not enabled`:** ยังไม่ได้เปิด Google ใน Supabase (ขั้นที่ 2.1)
+- **ล็อกอินได้แต่ไม่กลับไปหน้าเดิม (ไปหน้า dashboard เสมอ) และกดยกเลิกแล้วขึ้นข้อความเรื่องลิงก์อีเมลแทนข้อความ Google:**
+  ยังไม่ได้เพิ่ม `/auth/callback/google` ใน Redirect URLs (ขั้นที่ 2.2) Supabase จึงส่งกลับไปที่ Site URL แทน
+- **กลับมาหน้าเข้าสู่ระบบพร้อมข้อความ Google ทุกครั้ง:** เปิดเว็บกับ callback คนละโดเมน (เช่น เริ่มที่ `www.` แต่กลับมาที่โดเมนไม่มี `www.`)
+  เบราว์เซอร์จึงไม่มีคุกกี้ที่ใช้ยืนยันการล็อกอิน
 - **กดปุ่มแล้วขึ้น "ยังไม่เปิดให้ใช้งาน":** ยังไม่ได้ตั้ง `NEXT_PUBLIC_GOOGLE_AUTH=on` หรือยังไม่ได้ redeploy
 - **ล็อกอินได้เฉพาะบางบัญชี:** OAuth consent screen ยังอยู่ในสถานะ *Testing* (ขั้นที่ 1.3)
 

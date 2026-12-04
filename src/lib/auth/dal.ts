@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { avatarPublicUrl } from "@/lib/profile/avatar";
 import { createServerClient } from "@/lib/supabase/server";
+import { usesGoogleSignIn } from "./google";
 import { isAdminRole, isStaffRole, loginPathFor, toRole, type Role } from "./routes";
 
 // Data Access Layer: the one place that reads the session and the caller's role.
@@ -19,6 +20,8 @@ export type CurrentUser = {
   /** account_status.suspended_until (ISO text, or "infinity" = until lifted); null when never suspended. */
   suspendedUntil: string | null;
   mustChangePassword: boolean;
+  /** Can sign in with Google, so may have no password yet (the profile forms point to forgot-password). */
+  usesGoogle: boolean;
 };
 
 export type AccessDecision = "ok" | "signin" | "suspended" | "change_password";
@@ -140,6 +143,7 @@ const getSession = cache(async (): Promise<Session> => {
     avatarUrl: avatarPublicUrl(row.avatar_path),
     suspendedUntil: status?.suspended_until ?? null,
     mustChangePassword: status?.must_change_password ?? false,
+    usesGoogle: usesGoogleSignIn(data.user.app_metadata),
   };
   // A suspended account is signed out everywhere: every page sees "not signed in" (spec 6.4).
   if (isSuspendedAt(user.suspendedUntil, new Date())) return { user: null, suspended: true };

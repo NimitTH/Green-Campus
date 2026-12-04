@@ -30,18 +30,10 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const response = NextResponse.redirect(new URL(googleCallbackTarget({ exchanged, suspended, next: readNext(request) }), origin));
+  // request.cookies already decodes the value the button encoded; decoding again would turn %25 in ?next= into %
+  // (final review M2). googleCallbackTarget checks the path.
+  const next = request.cookies.get(OAUTH_NEXT_COOKIE)?.value;
+  const response = NextResponse.redirect(new URL(googleCallbackTarget({ exchanged, suspended, next }), origin));
   response.cookies.delete(OAUTH_NEXT_COOKIE);
   return response;
-}
-
-/** The ?next= the button kept, decoded; a malformed value counts as none (googleCallbackTarget checks the path). */
-function readNext(request: NextRequest): string | undefined {
-  const raw = request.cookies.get(OAUTH_NEXT_COOKIE)?.value;
-  if (!raw) return undefined;
-  try {
-    return decodeURIComponent(raw);
-  } catch {
-    return undefined;
-  }
 }

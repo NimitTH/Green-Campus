@@ -19,6 +19,8 @@ export const SUSPENDED_MESSAGE = "บัญชีนี้ถูกระงั�
 
 /** /login?error=google: the user cancelled at Google, or the sign-in could not finish. */
 export const GOOGLE_FAILED_MESSAGE = "เข้าสู่ระบบด้วย Google ไม่สำเร็จ ลองอีกครั้ง";
+/** Announced (role=status) while the browser leaves for Google (final review M4). */
+export const GOOGLE_PENDING_MESSAGE = "กำลังไปหน้า Google...";
 
 export function authErrorMessage(code: string | null | undefined): string {
   switch (code) {

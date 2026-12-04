@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({
 
 type Row = Record<string, unknown> | null;
 const state: {
-  user: { id: string; email: string } | null;
+  user: { id: string; email: string; app_metadata?: Record<string, unknown> } | null;
   error: { code?: string; name?: string } | null;
   row: Row;
   // the cookie session (unverified) and the caller's own account_status row, for a revoked session
@@ -107,6 +107,12 @@ describe("getCurrentUser / requireUser / assertActiveUser", () => {
     expect(user).toMatchObject({ role: "student", suspendedUntil: null, mustChangePassword: false });
     await expect(requireUser()).resolves.toMatchObject({ id: state.user!.id });
     await expect(assertActiveUser()).resolves.toMatchObject({ id: state.user!.id });
+  });
+
+  it("usesGoogle follows the Auth providers (final review M6)", async () => {
+    expect(await getCurrentUser()).toMatchObject({ usesGoogle: false });
+    state.user = { ...state.user!, app_metadata: { provider: "google", providers: ["google"] } };
+    expect(await getCurrentUser()).toMatchObject({ usesGoogle: true });
   });
 
   it("a suspended user is signed out everywhere: getCurrentUser null, requireUser -> /auth/signout", async () => {

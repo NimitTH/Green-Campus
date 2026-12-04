@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { GOOGLE_CALLBACK_PATH, OAUTH_NEXT_COOKIE, OAUTH_NEXT_MAX_AGE, googleCallbackTarget, isBanError, isGoogleAuthEnabled } from "./google";
-import { GOOGLE_FAILED_MESSAGE, loginErrorMessage } from "./messages";
+import { GOOGLE_CALLBACK_PATH, OAUTH_NEXT_COOKIE, OAUTH_NEXT_MAX_AGE, googleCallbackTarget, isBanError, isGoogleAuthEnabled, usesGoogleSignIn } from "./google";
+import { GOOGLE_FAILED_MESSAGE, GOOGLE_PENDING_MESSAGE, loginErrorMessage } from "./messages";
 
 describe("googleCallbackTarget", () => {
   it("a failed or missing exchange goes to the login page with the Google message", () => {
@@ -36,6 +36,21 @@ describe("loginErrorMessage google", () => {
   it("has its own message, not the e-mail link one", () => {
     expect(GOOGLE_FAILED_MESSAGE).toBe("เข้าสู่ระบบด้วย Google ไม่สำเร็จ ลองอีกครั้ง");
     expect(loginErrorMessage("google")).toBe(GOOGLE_FAILED_MESSAGE);
+  });
+  it("has a pending message for the button (M4)", () => {
+    expect(GOOGLE_PENDING_MESSAGE).toBe("กำลังไปหน้า Google...");
+  });
+});
+
+describe("usesGoogleSignIn (minor M6)", () => {
+  it("is true when the Auth providers include google", () => {
+    expect(usesGoogleSignIn({ providers: ["google"] })).toBe(true);
+    expect(usesGoogleSignIn({ provider: "email", providers: ["email", "google"] })).toBe(true);
+  });
+  it("is false for password-only or unknown metadata", () => {
+    for (const meta of [{ providers: ["email"] }, { provider: "google" }, { providers: "google" }, {}, null, undefined]) {
+      expect(usesGoogleSignIn(meta)).toBe(false);
+    }
   });
 });
 
